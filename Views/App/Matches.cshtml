@@ -1,0 +1,224 @@
+@model PicklePalace.Models.MatchesPageModel
+@{
+    ViewData["Title"] = "Matches";
+}
+
+<section class="page-header">
+    <div>
+        <span class="eyebrow">Schedule</span>
+        <h1>Matches</h1>
+        <p>Browse and create matches</p>
+    </div>
+</section>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert status-banner" role="alert">@statusMessage</div>
+}
+
+<div class="hero-actions filter-row">
+    <a class="btn @(string.IsNullOrWhiteSpace(Model.ActiveType) ? "btn-brand" : "btn-ghost")" asp-controller="App" asp-action="Matches">All</a>
+    <a class="btn @(Model.ActiveType == "casual" ? "btn-brand" : "btn-ghost")" asp-controller="App" asp-action="Matches" asp-route-type="casual">Casual</a>
+    <a class="btn @(Model.ActiveType == "tournament" ? "btn-brand" : "btn-ghost")" asp-controller="App" asp-action="Matches" asp-route-type="tournament">Tournament</a>
+</div>
+
+<section class="dashboard-grid single-wide">
+    <article class="content-card">
+        <span class="eyebrow">Create Match</span>
+        @if (Model.IsAuthenticated)
+        {
+            <form method="post" asp-controller="App" asp-action="CreateMatch" asp-route-type="@Model.ActiveType">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label asp-for="Form.MatchTime"></label>
+                        <input asp-for="Form.MatchTime" class="form-control" type="datetime-local" />
+                        <span asp-validation-for="Form.MatchTime" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Form.CourtId"></label>
+                        <select asp-for="Form.CourtId" asp-items="Model.Courts" class="form-select">
+                            <option value="">Select a court</option>
+                        </select>
+                        <span asp-validation-for="Form.CourtId" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Form.MatchType"></label>
+                        <select asp-for="Form.MatchType" class="form-select">
+                            <option value="casual">casual</option>
+                            <option value="tournament">tournament</option>
+                        </select>
+                        <span asp-validation-for="Form.MatchType" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Form.Players"></label>
+                        <select asp-for="Form.Players" class="form-select">
+                            <option value="singles">singles</option>
+                            <option value="doubles">doubles</option>
+                        </select>
+                        <span asp-validation-for="Form.Players" class="text-danger"></span>
+                    </div>
+                    <div class="form-group form-group-wide">
+                        <label asp-for="Form.Details"></label>
+                        <textarea asp-for="Form.Details" class="form-control" rows="4" placeholder="Parking notes, level expectations, what to bring, or anything else players should know."></textarea>
+                        <span asp-validation-for="Form.Details" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn btn-brand" type="submit">Create Match</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <p class="empty-state">Log in to create and manage your own matches.</p>
+            <div class="hero-actions">
+                <a class="btn btn-brand" asp-controller="App" asp-action="Login">Log In</a>
+                <a class="btn btn-ghost" asp-controller="App" asp-action="SignUp">Create Account</a>
+            </div>
+        }
+    </article>
+
+    <article class="content-card">
+        <span class="eyebrow">Current Matches</span>
+        @if (Model.Matches.Any())
+        {
+            <div class="stack-list">
+                @foreach (var match in Model.Matches)
+                {
+                    <article class="list-card tournament-row" id="match-@match.MatchId">
+                        <div class="row-copy">
+                            <div class="pill-row">
+                                <span class="court-pill">@match.MatchType</span>
+                                <span class="court-pill">@match.Players</span>
+                            </div>
+                            <h2>@match.Court?.CourtName</h2>
+                            <p>@match.Court?.FullAddress</p>
+                            @if (!string.IsNullOrWhiteSpace(match.Details))
+                            {
+                                <div class="match-details">@match.Details</div>
+                            }
+                        </div>
+                        <dl class="meta-grid">
+                            <div><dt>Time</dt><dd>@match.MatchTime.ToLocalTime().ToString("dddd, MMM d - h:mm tt")</dd></div>
+                            <div><dt>Signed up</dt><dd>@match.MatchUsers.Count</dd></div>
+                            <div><dt>Court ID</dt><dd>@match.CourtId</dd></div>
+                            <div><dt>Map</dt><dd>@if (!string.IsNullOrWhiteSpace(match.Court?.GoogleMapsUrl)) { <a href="@match.Court.GoogleMapsUrl" target="_blank" rel="noreferrer">Open map</a> } else { <span>No link saved</span> }</dd></div>
+                        </dl>
+                        <div class="participant-block">
+                            <div class="participant-heading">Players</div>
+                            @if (match.Participants.Any())
+                            {
+                                <div class="participant-list">
+                                    @foreach (var participant in match.Participants)
+                                    {
+                                        <div class="participant-card">
+                                            @if (!string.IsNullOrWhiteSpace(participant.ProfileImage))
+                                            {
+                                                <img class="participant-avatar" src="@participant.ProfileImage" alt="@participant.Name" />
+                                            }
+                                            else
+                                            {
+                                                <div class="participant-avatar participant-avatar-fallback">@participant.Name[0]</div>
+                                            }
+                                            <span class="court-pill">@participant.Name</span>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="empty-state">No one has signed up yet.</p>
+                            }
+                        </div>
+                        <div class="hero-actions">
+                            @if (Model.IsAuthenticated)
+                            {
+                                @if (match.HasJoined)
+                                {
+                                    <form method="post" asp-controller="App" asp-action="LeaveMatch" asp-route-matchId="@match.MatchId" asp-route-type="@Model.ActiveType">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-ghost btn-sm" type="submit">Leave Match</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-controller="App" asp-action="JoinMatch" asp-route-matchId="@match.MatchId" asp-route-type="@Model.ActiveType">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-ghost btn-sm" type="submit">Join Match</button>
+                                    </form>
+                                }
+
+                                @if (match.IsCreator)
+                                {
+                                    <a class="btn btn-ghost btn-sm" href="@Url.Action("Matches", "App", new { type = Model.ActiveType, editId = match.MatchId })#match-@match.MatchId">Edit Match</a>
+                                    <form method="post" asp-controller="App" asp-action="DeleteMatch" asp-route-matchId="@match.MatchId" asp-route-type="@Model.ActiveType">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-ghost btn-sm" type="submit">Delete Match</button>
+                                    </form>
+                                }
+                            }
+                            else
+                            {
+                                <a class="btn btn-ghost btn-sm" asp-controller="App" asp-action="Login">Log in to join</a>
+                            }
+                        </div>
+                        @if (Model.EditingMatchId == match.MatchId && match.IsCreator)
+                        {
+                            <div class="inline-editor">
+                                <div class="participant-heading">Edit Match</div>
+                                <form method="post" asp-controller="App" asp-action="UpdateMatch" asp-route-matchId="@match.MatchId" asp-route-type="@Model.ActiveType">
+                                    @Html.AntiForgeryToken()
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label asp-for="EditForm.MatchTime"></label>
+                                            <input asp-for="EditForm.MatchTime" class="form-control" type="datetime-local" />
+                                            <span asp-validation-for="EditForm.MatchTime" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label asp-for="EditForm.CourtId"></label>
+                                            <select asp-for="EditForm.CourtId" asp-items="Model.EditCourts" class="form-select">
+                                                <option value="">Select a court</option>
+                                            </select>
+                                            <span asp-validation-for="EditForm.CourtId" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label asp-for="EditForm.MatchType"></label>
+                                            <select asp-for="EditForm.MatchType" class="form-select">
+                                                <option value="casual">casual</option>
+                                                <option value="tournament">tournament</option>
+                                            </select>
+                                            <span asp-validation-for="EditForm.MatchType" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label asp-for="EditForm.Players"></label>
+                                            <select asp-for="EditForm.Players" class="form-select">
+                                                <option value="singles">singles</option>
+                                                <option value="doubles">doubles</option>
+                                            </select>
+                                            <span asp-validation-for="EditForm.Players" class="text-danger"></span>
+                                        </div>
+                                        <div class="form-group form-group-wide">
+                                            <label asp-for="EditForm.Details"></label>
+                                            <textarea asp-for="EditForm.Details" class="form-control" rows="4"></textarea>
+                                            <span asp-validation-for="EditForm.Details" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="hero-actions">
+                                        <button class="btn btn-brand btn-sm" type="submit">Save Changes</button>
+                                        <a class="btn btn-ghost btn-sm" href="@Url.Action("Matches", "App", new { type = Model.ActiveType })#match-@match.MatchId">Cancel</a>
+                                    </div>
+                                </form>
+                            </div>
+                        }
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="empty-state">No matches found for this filter.</p>
+        }
+    </article>
+</section>

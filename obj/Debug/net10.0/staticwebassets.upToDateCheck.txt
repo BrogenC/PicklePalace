@@ -1,0 +1,8 @@
+wwwroot\css\site.css
+wwwroot\favicon.ico
+wwwroot\favicon.png
+wwwroot\profile-images\3daafb361d704684a8b4af789bb11dcf.png
+wwwroot\profile-images\9844e8a455b44226ac8cb7b15f3acff3.png
+wwwroot\profile-images\a9ec2e709e2a4547904fbe62063a3a5c.png
+C:\Users\broge\source\repos\PicklePalace\wwwroot\css\site.css
+C:\Users\broge\source\repos\PicklePalace\wwwroot\favicon.ico

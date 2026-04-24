@@ -1,0 +1,65 @@
+@model PicklePalace.Models.ProfilePageModel
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<section class="page-header">
+    <div>
+        <span class="eyebrow">Your Profile</span>
+        <h1>Update your account</h1>
+        <p>Change your name, email, and profile image here.</p>
+    </div>
+</section>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert status-banner" role="alert">@statusMessage</div>
+}
+
+<section class="auth-shell">
+    <article class="auth-panel auth-panel-primary">
+        <span class="eyebrow">Preview</span>
+        <h2>Current profile image</h2>
+        @if (!string.IsNullOrWhiteSpace(Model.CurrentProfileImage))
+        {
+            <img class="profile-preview" src="@Model.CurrentProfileImage" alt="Profile image" />
+        }
+        else
+        {
+            <div class="profile-preview profile-preview-fallback">No image</div>
+        }
+    </article>
+
+    <article class="auth-panel auth-panel-form">
+        <form method="post" enctype="multipart/form-data" asp-controller="App" asp-action="Profile">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-grid auth-form-grid">
+                <div class="form-group">
+                    <label asp-for="FirstName"></label>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="LastName"></label>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
+                </div>
+                <div class="form-group form-group-wide">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="form-group form-group-wide">
+                    <label asp-for="ProfileImageUpload"></label>
+                    <input asp-for="ProfileImageUpload" class="form-control" type="file" accept="image/*" />
+                    <span asp-validation-for="ProfileImageUpload" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="hero-actions">
+                <button class="btn btn-brand" type="submit">Save Profile</button>
+            </div>
+        </form>
+    </article>
+</section>

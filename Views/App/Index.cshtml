@@ -1,0 +1,178 @@
+@model PicklePalace.Models.HomePageModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero-panel">
+    <div class="hero-copy">
+        <span class="eyebrow">Pickle Palace</span>
+        <h1>Find courts, other players, matches, and tournaments all in one place!</h1>
+        <div class="hero-actions">
+            <a class="btn btn-brand" asp-controller="App" asp-action="Matches">Create or Browse Matches</a>
+            <a class="btn btn-ghost" asp-controller="App" asp-action="SignUp">Create Account</a>
+        </div>
+    </div>
+    <div class="hero-stats">
+        <div class="stat-card">
+            <span class="stat-value">@Model.CourtCount</span>
+            <span class="stat-label">Courts to choose from</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">@Model.MatchCount</span>
+            <span class="stat-label">Matches scheduled</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">@Model.CasualMatchCount / @Model.TournamentMatchCount</span>
+            <span class="stat-label">Casual / tournament split</span>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <article class="content-card">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Tournaments</span>
+                <h2>Upcoming tournaments</h2>
+            </div>
+            <a asp-controller="App" asp-action="Matches" asp-route-type="tournament">View all</a>
+        </div>
+        @if (Model.TournamentMatches.Any())
+        {
+            <div class="stack-list">
+                @foreach (var match in Model.TournamentMatches)
+                {
+                    <div class="list-card dashboard-match-card">
+                        <a class="dashboard-card-link" href="@($"{Url.Action("Matches", "App", new { type = "tournament" })}#match-{match.MatchId}")" aria-label="Open tournament match at @match.Court?.CourtName"></a>
+                        <h3>Tournament @match.Players</h3>
+                        <dl class="meta-grid">
+                            <div><dt>Court</dt><dd>@match.Court?.CourtName</dd></div>
+                            <div><dt>Time</dt><dd>@match.MatchTime.ToLocalTime().ToString("ddd, MMM d - h:mm tt")</dd></div>
+                            <div><dt>Signed up</dt><dd>@match.MatchUsers.Count</dd></div>
+                            <div><dt>Directions</dt><dd>@if (!string.IsNullOrWhiteSpace(match.Court?.GoogleMapsUrl)) { <a href="@match.Court.GoogleMapsUrl" target="_blank" rel="noreferrer">Open map</a> } else { <span>Address only</span> }</dd></div>
+                        </dl>
+                        @if (!string.IsNullOrWhiteSpace(match.Details))
+                        {
+                            <div class="match-details">@match.Details</div>
+                        }
+                        <div class="participant-block">
+                            <div class="participant-heading">Players</div>
+                            @if (match.Participants.Any())
+                            {
+                                <div class="participant-list">
+                                    @foreach (var participant in match.Participants)
+                                    {
+                                        <div class="participant-card">
+                                            @if (!string.IsNullOrWhiteSpace(participant.ProfileImage))
+                                            {
+                                                <img class="participant-avatar" src="@participant.ProfileImage" alt="@participant.Name" />
+                                            }
+                                            else
+                                            {
+                                                <div class="participant-avatar participant-avatar-fallback">@participant.Name[0]</div>
+                                            }
+                                            <span class="court-pill">@participant.Name</span>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="empty-state">No one has signed up yet.</p>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="empty-state">No upcoming tournaments yet.</p>
+        }
+    </article>
+
+    <article class="content-card">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Casual Play</span>
+                <h2>Upcoming casual matches</h2>
+            </div>
+            <a asp-controller="App" asp-action="Matches" asp-route-type="casual">View all</a>
+        </div>
+        @if (Model.CasualMatches.Any())
+        {
+            <div class="stack-list">
+                @foreach (var match in Model.CasualMatches)
+                {
+                    <div class="list-card accent-soft dashboard-match-card">
+                        <a class="dashboard-card-link" href="@($"{Url.Action("Matches", "App", new { type = "casual" })}#match-{match.MatchId}")" aria-label="Open casual match at @match.Court?.CourtName"></a>
+                        <h3>Casual @match.Players</h3>
+                        <dl class="meta-grid">
+                            <div><dt>Court</dt><dd>@match.Court?.CourtName</dd></div>
+                            <div><dt>Time</dt><dd>@match.MatchTime.ToLocalTime().ToString("ddd, MMM d - h:mm tt")</dd></div>
+                            <div><dt>Signed up</dt><dd>@match.MatchUsers.Count</dd></div>
+                            <div><dt>Address</dt><dd>@match.Court?.FullAddress</dd></div>
+                        </dl>
+                        @if (!string.IsNullOrWhiteSpace(match.Details))
+                        {
+                            <div class="match-details">@match.Details</div>
+                        }
+                        <div class="participant-block">
+                            <div class="participant-heading">Players</div>
+                            @if (match.Participants.Any())
+                            {
+                                <div class="participant-list">
+                                    @foreach (var participant in match.Participants)
+                                    {
+                                        <div class="participant-card">
+                                            @if (!string.IsNullOrWhiteSpace(participant.ProfileImage))
+                                            {
+                                                <img class="participant-avatar" src="@participant.ProfileImage" alt="@participant.Name" />
+                                            }
+                                            else
+                                            {
+                                                <div class="participant-avatar participant-avatar-fallback">@participant.Name[0]</div>
+                                            }
+                                            <span class="court-pill">@participant.Name</span>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="empty-state">No one has signed up yet.</p>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="empty-state">No upcoming casual matches yet.</p>
+        }
+    </article>
+</section>
+
+<section class="content-card">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Courts</span>
+            <h2>Browse courts and locations</h2>
+        </div>
+    </div>
+    <div class="court-grid">
+        @foreach (var court in Model.FeaturedCourts)
+        {
+            <article class="court-card">
+                <div class="court-pill">Court</div>
+                <h3>@court.CourtName</h3>
+                <p>@court.FullAddress</p>
+                @if (!string.IsNullOrWhiteSpace(court.GoogleMapsUrl))
+                {
+                    <a class="btn btn-ghost btn-sm" href="@court.GoogleMapsUrl" target="_blank" rel="noreferrer">Open in Google Maps</a>
+                }
+            </article>
+        }
+    </div>
+</section>

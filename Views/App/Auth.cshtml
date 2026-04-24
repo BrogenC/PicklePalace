@@ -1,0 +1,71 @@
+@model PicklePalace.Models.AuthPageModel
+@{
+    ViewData["Title"] = Model.IsSignUp ? "Sign Up" : "Log In";
+}
+
+<section class="auth-shell">
+    <article class="auth-panel auth-panel-primary">
+        <span class="eyebrow">@(Model.IsSignUp ? "Join In" : "Welcome Back")</span>
+        <h1>@(Model.IsSignUp ? "Create a Pickle Palace account today" : "Log in to Pickle Palace")</h1>
+        <p>@(Model.IsSignUp
+            ? "Create an account to post matches, join sessions, and keep everything in one place."
+            : "Sign in to see your upcoming matches, jump into open courts, and manage your activity.")</p>
+
+    </article>
+
+    <article class="auth-panel auth-panel-form">
+        @if (TempData["AuthMessage"] is string authMessage)
+        {
+            <div class="status-banner">@authMessage</div>
+        }
+        <form method="post" enctype="multipart/form-data" asp-controller="App" asp-action="@(Model.IsSignUp ? "SignUp" : "Login")">
+            @Html.AntiForgeryToken()
+            <input asp-for="IsSignUp" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-grid auth-form-grid">
+                @if (Model.IsSignUp)
+                {
+                    <div class="form-group">
+                        <label asp-for="FirstName"></label>
+                        <input asp-for="FirstName" class="form-control" placeholder="First name" />
+                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="LastName"></label>
+                        <input asp-for="LastName" class="form-control" placeholder="Last name" />
+                        <span asp-validation-for="LastName" class="text-danger"></span>
+                    </div>
+                    <div class="form-group form-group-wide">
+                        <label asp-for="ProfileImageUpload"></label>
+                        <input asp-for="ProfileImageUpload" class="form-control" type="file" accept="image/*" />
+                        <span asp-validation-for="ProfileImageUpload" class="text-danger"></span>
+                    </div>
+                }
+
+                <div class="form-group form-group-wide">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" class="form-control" placeholder="you@example.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="form-group form-group-wide">
+                    <label asp-for="Password"></label>
+                    <input asp-for="Password" class="form-control" placeholder="@(Model.IsSignUp ? "Create a password" : "Enter your password")" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="hero-actions">
+                <button class="btn btn-brand" type="submit">@(Model.IsSignUp ? "Sign Up" : "Log In")</button>
+                @if (Model.IsSignUp)
+                {
+                    <a class="btn btn-ghost" asp-controller="App" asp-action="Login">Already have an account?</a>
+                }
+                else
+                {
+                    <a class="btn btn-ghost" asp-controller="App" asp-action="SignUp">Need an account?</a>
+                }
+            </div>
+        </form>
+    </article>
+</section>
